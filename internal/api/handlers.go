@@ -757,6 +757,7 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	defer r.MultipartForm.RemoveAll()
 	file, header, err := r.FormFile("file")
 	if err != nil {
 		http.Error(w, "file field is required", http.StatusBadRequest)
@@ -775,7 +776,12 @@ func (h *Handler) UploadFile(w http.ResponseWriter, r *http.Request) {
 		relativePath = header.Filename
 	}
 
-	targetPath := filepath.ToSlash(filepath.Join(path, relativePath))
+	// Panel clients send the complete Cell-relative destination in multipart path.
+	// Older direct clients send a directory query plus filename/relative_path.
+	targetPath := r.PostFormValue("path")
+	if targetPath == "" {
+		targetPath = filepath.ToSlash(filepath.Join(path, relativePath))
+	}
 
 	if err := files.WriteBytes(gameServer.Dir, targetPath, data); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
