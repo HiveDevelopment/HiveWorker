@@ -147,6 +147,7 @@ func NewRouter(cfg config.Config, manager *cell.Manager, combManager *comb.Manag
 	mux.Handle("GET /cells/{id}/console", auth.Middleware(cfg, http.HandlerFunc(handler.CellConsole)))
 	mux.Handle("POST /cells/{id}/console-session", auth.Middleware(cfg, http.HandlerFunc(handler.CreateConsoleSession)))
 	mux.Handle("GET /cells/{id}/stats", auth.Middleware(cfg, http.HandlerFunc(handler.CellStats)))
+	mux.Handle("POST /cells/{id}/wrapped/upload", auth.Middleware(cfg, http.HandlerFunc(handler.WrappedUpload)))
 	mux.Handle("GET /cells/{id}/ws", auth.Middleware(cfg, http.HandlerFunc(handler.ConsoleWebSocket)))
 
 	mux.Handle("POST /cells/{id}/backups", auth.Middleware(cfg, http.HandlerFunc(handler.CreateBackup)))
